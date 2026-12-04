@@ -1,0 +1,112 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Freedom Countdown</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, a party
+   IDEA a fireworks show on the last night before freedom
+   PICTURE fireworks bursting over a giant FREEDOM!!!! with the live countdown under it
+   COLOUR deep indigo night, sunny yellow, coral, mint
+   TYPE Anton + Inter
+   LAYOUT one screen: sky with fireworks top, FREEDOM across, countdown tiles, progress bar */
+:root{color-scheme:dark;--bg:#16123d;--sky:#221b5c;--ink:#fff8e7;--sun:#ffd23f;--coral:#ff5a5f;--mint:#3ddc97;--soft:#b9b3e6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,var(--sky),var(--bg) 70%);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{min-height:100%;display:grid;grid-template-rows:minmax(150px,1fr) auto auto auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));padding-bottom:max(32px,env(safe-area-inset-bottom,0px));margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);max-width:1400px;margin-inline:auto}
+.sky{position:relative}
+.sky canvas{position:absolute;inset:0;width:100%;height:100%}
+h1{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:clamp(76px,19vw,270px);line-height:.9;letter-spacing:-.01em;margin:0;text-align:center;color:var(--sun);text-shadow:0 .04em 0 var(--coral),0 .08em 0 #8a2b6b}
+.sub{text-align:center;color:var(--soft);font-weight:500;margin:14px 0 26px;font-size:clamp(15px,2vw,19px)}
+.clock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1.6vw,20px);max-width:1000px;width:100%;margin:0 auto}
+.t{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:clamp(12px,2vw,22px) 6px;text-align:center}
+.n{display:block;font-family:Anton,Impact,sans-serif;font-size:clamp(40px,9vw,112px);line-height:1;font-variant-numeric:tabular-nums}
+.t:nth-child(1) .n{color:var(--sun)}
+.t:nth-child(2) .n{color:var(--coral)}
+.t:nth-child(3) .n{color:var(--mint)}
+.t:nth-child(4) .n{color:var(--ink)}
+.l{display:block;margin-top:6px;color:var(--soft);font-size:clamp(13px,1.5vw,16px);font-weight:700}
+.prog{max-width:1000px;width:100%;margin:28px auto 0}
+.bar{height:16px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--coral),var(--sun))}
+.pl{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;margin-top:8px;color:var(--soft);font-size:14px}
+.pl b{color:var(--ink);white-space:nowrap}
+.done h1{animation:pop 1s ease-in-out infinite alternate}
+@keyframes pop{to{transform:scale(1.04)}}
+@media(prefers-reduced-motion:reduce){.done h1{animation:none}}
+</style>
+
+<div class="wrap" id="app">
+  <div class="sky"><canvas id="fx"></canvas></div>
+  <h1>FREEDOM!!!!</h1>
+  <p class="sub" id="sub">Counting down to the end of July 6, 2027</p>
+  <div>
+    <div class="clock">
+      <div class="t"><span class="n" id="d">0</span><span class="l">days</span></div>
+      <div class="t"><span class="n" id="h">00</span><span class="l">hours</span></div>
+      <div class="t"><span class="n" id="m">00</span><span class="l">minutes</span></div>
+      <div class="t"><span class="n" id="s">00</span><span class="l">seconds</span></div>
+    </div>
+    <div class="prog">
+      <div class="bar"><div class="fill" id="fill"></div></div>
+      <div class="pl"><span>July 1, 2026</span><span><b id="pct">0%</b> of the way there</span><span>July 6, 2027</span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const target=new Date(2027,6,7,0,0,0);
+const start=new Date(2026,6,1,0,0,0);
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+function tick(){
+  const now=new Date();
+  let diff=Math.max(0,target-now);
+  const d=Math.floor(diff/864e5);diff-=d*864e5;
+  const h=Math.floor(diff/36e5);diff-=h*36e5;
+  const m=Math.floor(diff/6e4);diff-=m*6e4;
+  const s=Math.floor(diff/1e3);
+  $('d').textContent=d.toLocaleString();$('h').textContent=pad(h);$('m').textContent=pad(m);$('s').textContent=pad(s);
+  const p=Math.min(100,Math.max(0,(now-start)/(target-start)*100));
+  $('fill').style.width=p+'%';$('pct').textContent=p.toFixed(1)+'%';
+  if(target-now<=0){$('app').classList.add('done');$('sub').textContent='It is here. You are free!';}
+}
+tick();setInterval(tick,1000);
+
+const c=$('fx'),x=c.getContext('2d');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cols=['#ffd23f','#ff5a5f','#3ddc97','#fff8e7','#9b8cff'];
+let W=0,H=0,parts=[],last=0;
+function size(){const r=window.devicePixelRatio||1;W=c.clientWidth;H=c.clientHeight;c.width=W*r;c.height=H*r;x.setTransform(r,0,0,r,0,0);}
+const ro=new ResizeObserver(()=>{size();if(reduce)still();});ro.observe(c);
+function burst(cx,cy){
+  const col=cols[Math.floor(Math.random()*cols.length)],n=46,sp=Math.min(W,H)*0.012+1.6;
+  for(let i=0;i<n;i++){const a=i/n*Math.PI*2,v=sp*(0.6+Math.random()*0.5);parts.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,col});}
+}
+function still(){
+  x.clearRect(0,0,W,H);
+  [[.2,.45],[.5,.3],[.8,.5]].forEach(([fx,fy],k)=>{
+    x.strokeStyle=cols[k];x.lineWidth=3;x.lineCap='round';
+    for(let i=0;i<16;i++){const a=i/16*Math.PI*2,r=Math.min(W,H)*.22;x.beginPath();x.moveTo(W*fx+Math.cos(a)*r*.3,H*fy+Math.sin(a)*r*.3);x.lineTo(W*fx+Math.cos(a)*r,H*fy+Math.sin(a)*r);x.stroke();}
+  });
+}
+function loop(t){
+  if(t-last>650){last=t;burst(W*(.12+Math.random()*.76),H*(.2+Math.random()*.5));}
+  x.clearRect(0,0,W,H);
+  parts=parts.filter(p=>p.life>0);
+  for(const p of parts){
+    p.x+=p.vx;p.y+=p.vy;p.vy+=0.04;p.vx*=0.985;p.vy*=0.985;p.life-=0.012;
+    x.globalAlpha=Math.max(0,p.life);x.fillStyle=p.col;
+    x.beginPath();x.arc(p.x,p.y,2.4,0,Math.PI*2);x.fill();
+  }
+  x.globalAlpha=1;
+  requestAnimationFrame(loop);
+}
+size();
+if(reduce)still();else requestAnimationFrame(loop);
+}
+</script>
+
+</body></html>
